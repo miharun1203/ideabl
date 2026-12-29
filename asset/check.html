@@ -1,0 +1,266 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자산실사 · 자산확인</title><style>:root{--navy:#1B2A4A;--navy2:#2B3F6B;--bg:#F3F5F9;--line:#DDE2EC;--ok:#1E8E5A;--bad:#B42318;--mute:#6B7690}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#16203A;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}[hidden]{display:none!important}.wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:20px}.chip{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.5px;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:999px}.hero h1{font-size:22px;margin:12px 0 2px;word-break:break-all}.hero p{margin:0;color:#C9D3EA;font-size:13px;line-height:1.5}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}dl{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;margin:0;font-size:14px}dt{color:var(--mute)}dd{margin:0;word-break:break-all}label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}label:first-child{margin-top:0}input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;font-family:inherit;color:inherit;background:#fff}.btn{width:100%;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}.primary{background:var(--navy);color:#fff}.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn[disabled]{opacity:.5;cursor:default}.msg{margin-top:12px;font-size:14px;padding:12px;border-radius:10px;background:#FDECEA;color:var(--bad);line-height:1.5}.msg.ok{background:#E6F6EE;color:var(--ok)}.msg.warn{background:#FFF6E0;color:#8A5A00}.whoRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.who{font-size:14px;background:#EEF2FB;padding:10px 12px;border-radius:10px;flex:1}.logout{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:13px;cursor:pointer}.sub{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.5}</style></head><body><main class="wrap"><div class="hero"><span class="chip" id="loginAsset">자산 확인</span><h1>자산실사 · 자산확인</h1><p>사번과 PIN으로 로그인한 뒤, 실사 체크 또는 실사용자 수정을 해 주세요.</p></div><div id="loginCard" class="card"><label for="emp">사번</label><input id="emp" type="text" maxlength="20" autocomplete="off" autocapitalize="off" placeholder="사번을 입력하세요"><label for="pin">PIN 4자리</label><input id="pin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="PIN 4자리"><div id="loginMsg" class="msg" hidden></div><button id="loginBtn" type="button" class="btn primary">로그인</button><p class="sub">PIN이 없거나 잊어버렸으면 관리자에게 발급/재발급을 요청해 주세요. 한 번 로그인하면 이 기기에서 12시간 유지됩니다.</p></div><div id="pinCard" class="card" hidden><label for="curPin">현재 PIN (임시 PIN)</label><input id="curPin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="현재 PIN 4자리"><label for="newPin">새 PIN 4자리</label><input id="newPin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="새 PIN 4자리"><label for="newPin2">새 PIN 확인</label><input id="newPin2" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="새 PIN을 한 번 더 입력"><div id="pinMsg" class="msg" hidden></div><button id="pinBtn" type="button" class="btn primary">PIN 변경</button></div><div id="mainCard" class="card" hidden><div class="whoRow"><div id="who" class="who"></div><button id="logoutBtn" type="button" class="logout">로그아웃</button></div><div class="chip" id="assetId" style="background:#EEF2FB;color:var(--navy)"></div><h2 id="assetName" style="margin:8px 0 12px;font-size:20px"></h2><dl id="assetDl"></dl><div id="mainMsg" class="msg" hidden></div><button id="auditBtn" type="button" class="btn primary">1. 자산실사 체크</button><button id="changeBtn" type="button" class="btn ghost">2. 자산확인 (실사용자 수정)</button><div id="changeForm" hidden><label for="reason">변경 사유</label><select id="reason"><option value="">사유를 선택하세요</option><option>신규 지급</option><option>이관받음</option><option>장부 오류</option><option>기타</option></select><label for="loc">위치 (선택, 비우면 기존 위치 유지)</label><input id="loc" type="text" maxlength="100" autocomplete="off" placeholder="예: 3층 본인 좌석"><p class="sub">새 실사용자는 로그인한 본인으로 자동 지정되고, 사용부서는 임직원명단에서 자동으로 반영됩니다. 변경 내역은 이력로그에 기록됩니다.</p><button id="changeGoBtn" type="button" class="btn primary">수정 확정</button></div></div></main><script>var D={"api":"https://script.google.com/a/mithril.im/macros/s/AKfycby3T4yJEAEF_BDDUfPjAnAgcJI50RtPrej7L99ptILpixC86Zr9/exec"};</script><script>(function checkClient_() {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var assetId = '';
+  var token = '';
+  var who = null;
+  var asset = null;
+  var audit = null;
+  var busy = false;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined && text !== null) { n.textContent = text; }
+    return n;
+  }
+
+  function show(id) {
+    ['loginCard', 'pinCard', 'mainCard'].forEach(function (x) {
+      $(x).hidden = x !== id;
+    });
+  }
+
+  function msg(id, text, kind) {
+    var m = $(id);
+    m.textContent = text || '';
+    m.className = 'msg' + (kind ? ' ' + kind : '');
+    m.hidden = !text;
+  }
+
+  function call(action, data, onOk, onFail) {
+    if (!D.api || D.api.indexOf('여기에') >= 0) {
+      onFail('API 주소가 설정되지 않았습니다. 관리자에게 문의해 주세요.');
+      return;
+    }
+    var body = { action: action };
+    for (var k in data) { if (Object.prototype.hasOwnProperty.call(data, k)) { body[k] = data[k]; } }
+    fetch(D.api, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body),
+      redirect: 'follow'
+    }).then(function (res) { return res.json(); })
+      .then(onOk)
+      .catch(function () { onFail(); });
+  }
+
+  function saveToken(t) {
+    token = t || '';
+    try {
+      if (token) { localStorage.setItem('assetCheckToken', token); }
+      else { localStorage.removeItem('assetCheckToken'); }
+    } catch (e) { /* 저장 불가 환경 */ }
+  }
+
+  function renderAsset() {
+    $('assetId').textContent = asset.id;
+    $('assetName').textContent = asset.name || '-';
+    var dl = $('assetDl');
+    dl.textContent = '';
+    [['품명', asset.name], ['장부상 사용자', asset.user || '(비어 있음)'],
+     ['사용부서', asset.dept], ['위치', asset.loc], ['상태', asset.status],
+     ['최종 점검', asset.lastCheck || '기록 없음']].forEach(function (r) {
+      dl.appendChild(el('dt', '', r[0]));
+      dl.appendChild(el('dd', '', r[1] || '-'));
+    });
+    $('who').textContent = who.name + (who.dept ? ' · ' + who.dept : '') + ' 님';
+    var aBtn = $('auditBtn');
+    if (asset.status === '폐기') {
+      aBtn.disabled = true;
+      aBtn.textContent = '폐기된 자산입니다';
+      $('changeBtn').disabled = true;
+    } else if (audit && audit.done) {
+      aBtn.disabled = true;
+      aBtn.textContent = '1. 자산실사 (완료됨)';
+    } else if (!audit || !audit.open) {
+      aBtn.disabled = true;
+      aBtn.textContent = '1. 자산실사 (실사 기간 아님)';
+    } else {
+      aBtn.disabled = false;
+      aBtn.textContent = '1. 자산실사 체크 (' + audit.round + ')';
+    }
+  }
+
+  function loadAsset(afterMsg) {
+    call('getAsset', { token: token, id: assetId }, function (r) {
+      if (r && r.ok) {
+        asset = r.asset;
+        audit = r.audit;
+        who = r.who;
+        show('mainCard');
+        renderAsset();
+        if (afterMsg) { msg('mainMsg', afterMsg, 'ok'); }
+      } else if (r && r.mustChangePin) {
+        show('pinCard');
+        msg('pinMsg', r.msg, 'warn');
+      } else {
+        saveToken('');
+        show('loginCard');
+        msg('loginMsg', (r && r.msg) || '다시 로그인해 주세요.');
+      }
+    }, function (m) {
+      show('loginCard');
+      msg('loginMsg', m || '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    });
+  }
+
+  function doLogin() {
+    if (busy) { return; }
+    var emp = $('emp').value.replace(/^\s+|\s+$/g, '');
+    var pin = $('pin').value.replace(/^\s+|\s+$/g, '');
+    if (!emp) { msg('loginMsg', '사번을 입력해 주세요.'); return; }
+    if (!/^\d{4}$/.test(pin)) { msg('loginMsg', 'PIN 4자리를 입력해 주세요.'); return; }
+    busy = true;
+    $('loginBtn').disabled = true;
+    msg('loginMsg', '');
+    call('login', { empNo: emp, pin: pin }, function (r) {
+      busy = false;
+      $('loginBtn').disabled = false;
+      if (r && r.ok) {
+        saveToken(r.token);
+        try { localStorage.setItem('assetEmpNo', emp); } catch (e) { /* 무시 */ }
+        $('pin').value = '';
+        if (r.mustChangePin) {
+          $('curPin').value = pin;
+          show('pinCard');
+          msg('pinMsg', '임시 PIN입니다. 본인 PIN으로 변경해 주세요.', 'warn');
+        } else {
+          loadAsset();
+        }
+      } else {
+        msg('loginMsg', (r && r.msg) || '로그인하지 못했습니다.');
+      }
+    }, function (m) {
+      busy = false;
+      $('loginBtn').disabled = false;
+      msg('loginMsg', m || '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    });
+  }
+
+  function doChangePin() {
+    if (busy) { return; }
+    var cur = $('curPin').value.replace(/^\s+|\s+$/g, '');
+    var np = $('newPin').value.replace(/^\s+|\s+$/g, '');
+    var np2 = $('newPin2').value.replace(/^\s+|\s+$/g, '');
+    if (!/^\d{4}$/.test(cur)) { msg('pinMsg', '현재 PIN 4자리를 입력해 주세요.'); return; }
+    if (!/^\d{4}$/.test(np)) { msg('pinMsg', '새 PIN은 숫자 4자리로 입력해 주세요.'); return; }
+    if (np !== np2) { msg('pinMsg', '새 PIN 확인이 일치하지 않습니다.'); return; }
+    busy = true;
+    $('pinBtn').disabled = true;
+    call('changePin', { token: token, currentPin: cur, newPin: np }, function (r) {
+      busy = false;
+      $('pinBtn').disabled = false;
+      if (r && r.ok) {
+        saveToken(r.token);
+        $('curPin').value = ''; $('newPin').value = ''; $('newPin2').value = '';
+        loadAsset('PIN이 변경되었습니다.');
+      } else if (r && r.auth) {
+        saveToken('');
+        show('loginCard');
+        msg('loginMsg', r.msg);
+      } else {
+        msg('pinMsg', (r && r.msg) || '변경하지 못했습니다.');
+      }
+    }, function (m) {
+      busy = false;
+      $('pinBtn').disabled = false;
+      msg('pinMsg', m || '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    });
+  }
+
+  function doAudit() {
+    if (busy) { return; }
+    busy = true;
+    $('auditBtn').disabled = true;
+    msg('mainMsg', '');
+    call('auditCheck', { token: token, id: assetId }, function (r) {
+      busy = false;
+      if (r && r.ok) {
+        msg('mainMsg', r.msg, r.dup ? 'warn' : 'ok');
+        loadAsset(r.msg);
+      } else if (r && r.mismatch) {
+        $('auditBtn').disabled = false;
+        msg('mainMsg', r.msg, 'warn');
+        $('changeForm').hidden = false;
+        $('changeBtn').textContent = '2. 자산확인 (실사용자 수정) — 여기서 수정하세요';
+      } else if (r && (r.auth || r.mustChangePin)) {
+        if (r.auth) { saveToken(''); show('loginCard'); msg('loginMsg', r.msg); }
+        else { show('pinCard'); msg('pinMsg', r.msg, 'warn'); }
+      } else {
+        $('auditBtn').disabled = false;
+        msg('mainMsg', (r && r.msg) || '처리하지 못했습니다.');
+      }
+    }, function (m) {
+      busy = false;
+      $('auditBtn').disabled = false;
+      msg('mainMsg', m || '네트워크 오류입니다. 연결을 확인하고 다시 시도해 주세요.');
+    });
+  }
+
+  function doChangeUser() {
+    if (busy) { return; }
+    var reason = $('reason').value;
+    var loc = $('loc').value.replace(/^\s+|\s+$/g, '');
+    if (!reason) { msg('mainMsg', '변경 사유를 선택해 주세요.'); return; }
+    busy = true;
+    $('changeGoBtn').disabled = true;
+    call('changeUser', { token: token, id: assetId, reason: reason, location: loc }, function (r) {
+      busy = false;
+      $('changeGoBtn').disabled = false;
+      if (r && r.ok) {
+        $('changeForm').hidden = true;
+        $('changeBtn').textContent = '2. 자산확인 (실사용자 수정)';
+        var text = r.msg;
+        if (r.auditOpen && !r.dup) {
+          text += ' 이어서 [1. 자산실사 체크]를 눌러 실사도 완료해 주세요.';
+        }
+        loadAsset(text);
+      } else if (r && (r.auth || r.mustChangePin)) {
+        if (r.auth) { saveToken(''); show('loginCard'); msg('loginMsg', r.msg); }
+        else { show('pinCard'); msg('pinMsg', r.msg, 'warn'); }
+      } else {
+        msg('mainMsg', (r && r.msg) || '처리하지 못했습니다.');
+      }
+    }, function (m) {
+      busy = false;
+      $('changeGoBtn').disabled = false;
+      msg('mainMsg', m || '네트워크 오류입니다. 연결을 확인하고 다시 시도해 주세요.');
+    });
+  }
+
+  function init() {
+    var m = /[?&]id=([^&]+)/.exec(window.location.search || '');
+    assetId = m ? decodeURIComponent(m[1]) : '';
+    $('loginBtn').addEventListener('click', doLogin);
+    $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') { doLogin(); } });
+    $('emp').addEventListener('keydown', function (e) { if (e.key === 'Enter') { $('pin').focus(); } });
+    $('pinBtn').addEventListener('click', doChangePin);
+    $('auditBtn').addEventListener('click', doAudit);
+    $('changeBtn').addEventListener('click', function () {
+      $('changeForm').hidden = !$('changeForm').hidden;
+    });
+    $('changeGoBtn').addEventListener('click', doChangeUser);
+    $('logoutBtn').addEventListener('click', function () {
+      saveToken('');
+      show('loginCard');
+      msg('loginMsg', '로그아웃했습니다.', 'ok');
+    });
+    try {
+      var savedEmp = localStorage.getItem('assetEmpNo');
+      if (savedEmp) { $('emp').value = savedEmp; }
+      token = localStorage.getItem('assetCheckToken') || '';
+    } catch (e) { token = ''; }
+
+    if (!assetId) {
+      show('loginCard');
+      msg('loginMsg', '자산 라벨의 QR 코드를 스캔하면 이 화면이 열립니다. (자산번호가 없습니다)', 'warn');
+      $('loginBtn').disabled = true;
+      return;
+    }
+    $('loginAsset').textContent = assetId;
+    if (token) { loadAsset(); } else { show('loginCard'); }
+  }
+
+  init();
+})();</script></body></html>
